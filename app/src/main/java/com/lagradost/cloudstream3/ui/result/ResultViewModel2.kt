@@ -63,6 +63,7 @@ import com.lagradost.cloudstream3.mvvm.launchSafe
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.mvvm.safeApiCall
+import com.lagradost.cloudstream3.netmax.NetmaxDownloadSourcePicker
 import com.lagradost.cloudstream3.runAllAsync
 import com.lagradost.cloudstream3.sortUrls
 import com.lagradost.cloudstream3.syncproviders.AccountManager
@@ -1225,19 +1226,23 @@ class ResultViewModel2 : ViewModel() {
         isCasting: Boolean = false,
         callback: (Pair<LinkLoadingResult, Int>) -> Unit
     ) {
-        // TODO Add skip loading here
+        // NETMAX: the mirror / cast popup shows the SAME grouped labels
+        // as the player and download pickers (reusing SourceQualityPresenter)
+        // so raw provider source names / filenames never leak to the UI.
         loadLinks(result, isVisible = true, sourceTypes, isCasting = isCasting) { links ->
-            // Could not find a better way to do this
-            //val context = CloudStreamApp.context
+            val options = com.lagradost.cloudstream3.netmax.SourceQualityPresenter
+                .groupExtractorLinks(links.links)
             postPopup(
                 text,
-                links.links.map { txt("${it.name} ${Qualities.getStringByInt(it.quality)}") }
-                /*.amap {
-                val size =
-                    it.getVideoSize()?.let { size -> " " + formatFileSize(context, size) } ?: ""
-                txt("${it.name} ${Qualities.getStringByInt(it.quality)}$size")
-                }*/) {
-                callback.invoke(links to (it ?: return@postPopup))
+                options.map { txt(it.label) }
+            ) { idx ->
+                val pickedIndex = idx ?: return@postPopup
+                // Map back to the original index in links.links so the
+                // callback receives the existing (LinkLoadingResult, Int)
+                // contract without modification.
+                val chosenLink = options.getOrNull(pickedIndex)?.asExtractorLink()
+                val originalIndex = chosenLink?.let { links.links.indexOf(it) } ?: pickedIndex
+                callback.invoke(links to originalIndex)
             }
         }
     }
@@ -1253,6 +1258,71 @@ class ResultViewModel2 : ViewModel() {
                 links.subs.map { txt(it.name) })
             {
                 callback.invoke(links to (it ?: return@postPopup))
+            }
+        }
+    }
+
+    /**
+     * NETMAX: load the real sources via the existing provider / extractor
+     * pipeline, present them in a grouped quality picker (reusing
+     * SourceQualityPresenter so labels match the player), then enqueue the
+     * ORIGINAL source the user tapped into the existing download pipeline.
+     *
+     * When [autoStart] is true we also support the legacy "only one source
+     * available → just download it" fast path (single-source auto-pick).
+     *
+     * We do NOT create a new downloader; we do NOT mutate URLs/headers/refs;
+     * we do NOT fabricate links.
+     */
+    private fun enqueueDownloadWithSourcePicker(
+        result: ResultEpisode,
+        autoStart: Boolean,
+    ) {
+        val response = currentResponse ?: return
+        val act = activity ?: return
+
+        loadLinks(result, isVisible = true, sourceTypes = LOADTYPE_INAPP_DOWNLOAD) { links ->
+            if (links.links.isEmpty()) {
+                main { showToast(R.string.netmax_no_sources, Toast.LENGTH_SHORT) }
+                return@loadLinks
+            }
+
+            val onPicked: (ExtractorLink) -> Unit = { chosen ->
+                DownloadQueueManager.addToQueue(
+                    DownloadObjects.DownloadQueueItem(
+                        result,
+                        response.isMovie(),
+                        response.name,
+                        response.type,
+                        response.posterUrl,
+                        response.apiName,
+                        response.getId(),
+                        response.url,
+                        listOf(chosen),
+                        links.subs,
+                    ).toWrapper()
+                )
+                main { showToast(R.string.download_started, Toast.LENGTH_SHORT) }
+            }
+
+            val onCancelled: () -> Unit = {
+                // User cancelled — nothing to do.
+            }
+
+            if (autoStart && links.links.size == 1) {
+                // Fast path for the "Auto" action when there is a single
+                // source — behaves exactly like the old auto-download for
+                // minimal disruption, just with the correct source obj.
+                onPicked(links.links.first())
+            } else {
+                main {
+                    NetmaxDownloadSourcePicker.show(
+                        act,
+                        links.links,
+                        onPicked = onPicked,
+                        onCancelled = onCancelled,
+                    )
+                }
             }
         }
     }
@@ -1470,47 +1540,17 @@ class ResultViewModel2 : ViewModel() {
             }
 
             ACTION_DOWNLOAD_EPISODE -> {
-                val response = currentResponse ?: return
-                DownloadQueueManager.addToQueue(
-                    DownloadObjects.DownloadQueueItem(
-                        click.data,
-                        response.isMovie(),
-                        response.name,
-                        response.type,
-                        response.posterUrl,
-                        response.apiName,
-                        response.getId(),
-                        response.url,
-                    ).toWrapper()
-                )
+                // NETMAX: show the grouped quality picker BEFORE starting
+                // the download. The picker is fed by the existing
+                // extractor pipeline and returns the ORIGINAL ExtractorLink
+                // the user tapped — which we pass straight into the existing
+                // download queue.
+                enqueueDownloadWithSourcePicker(click.data, autoStart = true)
             }
 
             ACTION_DOWNLOAD_MIRROR -> {
-                val response = currentResponse ?: return
-                acquireSingleLink(
-                    click.data,
-                    LOADTYPE_INAPP_DOWNLOAD,
-                    txt(R.string.episode_action_download_mirror)
-                ) { (result, index) ->
-                    DownloadQueueManager.addToQueue(
-                        DownloadObjects.DownloadQueueItem(
-                            click.data,
-                            response.isMovie(),
-                            response.name,
-                            response.type,
-                            response.posterUrl,
-                            response.apiName,
-                            response.getId(),
-                            response.url,
-                            listOf(result.links[index]),
-                            result.subs,
-                        ).toWrapper()
-                    )
-                    showToast(
-                        R.string.download_started,
-                        Toast.LENGTH_SHORT
-                    )
-                }
+                // NETMAX: mirror path now uses the same quality picker.
+                enqueueDownloadWithSourcePicker(click.data, autoStart = false)
             }
 
             ACTION_RELOAD_EPISODE -> {

@@ -164,8 +164,12 @@ class SelectSourceController(val view: ImageView, val activity: ControllerActivi
                     val contentUrl = (remoteMediaClient?.currentItem?.media?.contentUrl
                         ?: remoteMediaClient?.currentItem?.media?.contentId)
 
-                    val sortingMethods = items.map { "${it.name} ${Qualities.getStringByInt(it.quality)}" }
-                        .toTypedArray()
+                    // NETMAX: sanitize labels on the Chromecast source picker too.
+                    val sortingMethods = items.map { link ->
+                        val label = com.lagradost.cloudstream3.netmax.SourcePresentationPolicy.labelFor(link)
+                        val q = Qualities.getStringByInt(link.quality)
+                        if (q.isBlank()) label else "$label $q"
+                    }.toTypedArray()
                     val sotringIndex = items.indexOfFirst { it.url == contentUrl }
 
                     val arrayAdapter = ArrayAdapter<String>(view.context, R.layout.sort_bottom_single_choice)

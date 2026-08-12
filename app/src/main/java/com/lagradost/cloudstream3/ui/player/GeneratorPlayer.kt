@@ -1118,6 +1118,8 @@ class GeneratorPlayer : FullScreenPlayer() {
                 // Filtered and sorted links
                 var currentHiddenFooter: View? = null
                 var filteredLinks: List<DisplayLink> = emptyList()
+                // NETMAX: presentation adapter over the final source objects.
+                var sourceOptions: List<com.lagradost.cloudstream3.netmax.SourceQualityPresenter.QualityOption> = emptyList()
 
                 fun refreshLinks(qualityProfile: Int) {
                     val currentLinkUsed = currentSelectedLink
@@ -1136,11 +1138,13 @@ class GeneratorPlayer : FullScreenPlayer() {
                         val sourcesArrayAdapter =
                             ArrayAdapter<String>(ctx, R.layout.sort_bottom_single_choice)
 
-                        sourcesArrayAdapter.addAll(filteredLinks.map { displayLink ->
-                            val (link, uri) = displayLink.link
-                            val name = link?.name ?: uri?.name ?: "NULL"
-                            "$name ${Qualities.getStringByInt(link?.quality)}"
-                        })
+                        // NETMAX: group final source objects into quality buckets
+                        // for presentation. Original source objects are preserved
+                        // inside each option — on click we pass the exact original
+                        // VideoLink back to loadLink().
+                        sourceOptions = com.lagradost.cloudstream3.netmax.SourceQualityPresenter
+                            .group(filteredLinks.map { it.link })
+                        sourcesArrayAdapter.addAll(sourceOptions.map { it.label })
 
                         providerList.choiceMode = AbsListView.CHOICE_MODE_SINGLE
                         providerList.adapter = sourcesArrayAdapter
@@ -1393,8 +1397,13 @@ class GeneratorPlayer : FullScreenPlayer() {
                         }
                     }
                     if (init) {
-                        filteredLinks.getOrNull(sourceIndex)?.let {
-                            loadLink(it.link, true)
+                        // Prefer the presentation-adapter option (NETMAX) but
+                        // fall back to the original DisplayLink lookup if the
+                        // grouped list is out of sync for any reason.
+                        val chosen = sourceOptions.getOrNull(sourceIndex)?.sourceReference
+                            ?: filteredLinks.getOrNull(sourceIndex)?.link
+                        chosen?.let {
+                            loadLink(it, true)
                         }
                     }
                     sourceDialog.dismissSafe(activity)
@@ -1943,7 +1952,11 @@ class GeneratorPlayer : FullScreenPlayer() {
 
     fun setPlayerDimen(widthHeight: Pair<Int, Int>?) {
         val resolution = widthHeight?.let { "${it.first}x${it.second}" }
-        val name = currentSelectedLink?.first?.name ?: currentSelectedLink?.second?.name
+        // NETMAX: use the sanitized quality label instead of the raw internal
+        // ExtractorLink.name (which may contain filenames / provider names).
+        val name = currentSelectedLink?.first?.let { link ->
+            com.lagradost.cloudstream3.netmax.SourcePresentationPolicy.labelFor(link)
+        } ?: currentSelectedLink?.second?.name
         val title = getHeaderName()
 
         val result = listOfNotNull(

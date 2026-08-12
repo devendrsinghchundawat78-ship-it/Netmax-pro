@@ -66,14 +66,20 @@ class CloudStreamPackage : OpenInAppAction(
         @JsonProperty("quality") @SerialName("quality") val quality: Int?,
     ) {
         companion object {
-            fun fromExtractor(link: ExtractorLink): MinimalVideoLink = MinimalVideoLink(
-                uri = null,
-                url = link.url,
-                name = link.name,
-                mimeType = link.type.getMimeType(),
-                headers = if (link.referer.isBlank()) emptyMap() else mapOf("referer" to link.referer) + link.headers,
-                quality = link.quality
-            )
+            fun fromExtractor(link: ExtractorLink): MinimalVideoLink {
+                // NETMAX: sanitize source label for external-package
+                // hand-off; internal fields (url, headers, quality, type)
+                // are preserved verbatim.
+                val sanitized = com.lagradost.cloudstream3.netmax.SourcePresentationPolicy.labelFor(link)
+                return MinimalVideoLink(
+                    uri = null,
+                    url = link.url,
+                    name = sanitized,
+                    mimeType = link.type.getMimeType(),
+                    headers = if (link.referer.isBlank()) emptyMap() else mapOf("referer" to link.referer) + link.headers,
+                    quality = link.quality
+                )
+            }
         }
 
         suspend fun toExtractorLink(): Pair<ExtractorLink?, ExtractorUri?> =

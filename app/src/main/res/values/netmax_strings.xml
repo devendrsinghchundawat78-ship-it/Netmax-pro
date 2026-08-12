@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Branding -->
+    <string name="netmax_app_name">NETMAX</string>
+    <string name="netmax_play_with">Play with NETMAX</string>
+
+    <!-- Provider Store -->
+    <string name="netmax_install">Install</string>
+    <string name="netmax_installed">Installed</string>
+    <string name="netmax_update">Update</string>
+    <string name="netmax_providers_title">NETMAX PROVIDERS</string>
+    <string name="netmax_search_hint">Search providers…</string>
+    <string name="netmax_empty">No providers found</string>
+    <string name="netmax_stream_other">Stream</string>
+
+    <!-- Download source picker -->
+    <string name="netmax_download_quality_title">DOWNLOAD QUALITY</string>
+    <string name="netmax_loading_sources">Loading sources…</string>
+    <string name="netmax_no_sources">No playable sources found</string>
+    <string name="netmax_cancel">Cancel</string>
+
+    <!-- Home / Nav -->
+    <string name="netmax_home_empty">Nothing to show right now</string>
+</resources>

@@ -556,7 +556,11 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 
         binding?.apply {
             navRailView.isVisible = isNavVisible && isLandscape()
+            // NETMAX: the phone bottom navigation is wrapped inside a
+            // floating pill container — toggle the holder together with
+            // the nav view so the empty pill never sits on screen.
             navView.isVisible = isNavVisible && !isLandscape()
+            netmaxNavHolder.isVisible = isNavVisible && !isLandscape()
             navHostFragment.apply {
                 val marginPx = resources.getDimensionPixelSize(R.dimen.nav_rail_view_width)
                 layoutParams =
@@ -1284,10 +1288,13 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }
 
         binding?.apply {
+            // NETMAX: system-bar insets are applied to the floating nav
+            // holder so the pill rides above the navigation bar.
             fixSystemBarsPadding(
-                navView,
-                heightResId = R.dimen.nav_view_height,
+                netmaxNavHolder,
                 padTop = false,
+                padLeft = false,
+                padRight = false,
                 overlayCutout = false
             )
 
@@ -1392,6 +1399,18 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 
 // Add your channel creation here
 
+                // NETMAX: idempotently register built-in SortCode repositories
+                // (if any have been added) asynchronously. This is an
+                // additive hook — existing plugin loading is unaffected
+                // even if bootstrap fails, because NetMaxRepositoryBootstrap
+                // isolates failures per-entry.
+                ioSafe {
+                    runCatching {
+                        com.lagradost.cloudstream3.netmax.NetMaxRepositoryBootstrap.start(
+                            this@MainActivity
+                        )
+                    }
+                }
             }
         } else {
             val builder: AlertDialog.Builder = AlertDialog.Builder(this)
@@ -1700,14 +1719,27 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         binding?.navView?.apply {
             itemRippleColor = rippleColor
             itemActiveIndicatorColor = rippleColor
+            // NETMAX: small iOS-style scale bounce on item selection.
+            setOnItemReselectedListener { /* stay on current screen */ }
             setupWithNavController(navController)
             setOnItemSelectedListener { item ->
-                onNavDestinationSelected(
-                    item,
-                    navController
-                )
+                menu.findItem(item.itemId)?.let { menuItem ->
+                    // briefly scale the icon, then restore
+                    findViewById<View>(item.itemId)?.let { iconView ->
+                        iconView.animate().cancel()
+                        iconView.animate()
+                            .scaleX(1.18f).scaleY(1.18f)
+                            .setDuration(160)
+                            .withEndAction {
+                                iconView.animate().scaleX(1f).scaleY(1f)
+                                    .setDuration(180)
+                                    .start()
+                            }
+                            .start()
+                    }
+                }
+                onNavDestinationSelected(item, navController)
             }
-
         }
 
         binding?.navRailView?.apply {

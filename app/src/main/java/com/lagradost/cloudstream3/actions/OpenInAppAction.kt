@@ -51,7 +51,10 @@ fun makeTempM3U8Intent(
     var text = "#EXTM3U\n#EXT-X-VERSION:3"
 
     result.links.forEach { link ->
-        text += "\n#EXTINF:0,${link.name}\n${link.url}"
+        // NETMAX: sanitize source labels in the generated M3U playlist
+        // so external players never see raw internal source names or URLs.
+        val label = com.lagradost.cloudstream3.netmax.SourcePresentationPolicy.labelFor(link)
+        text += "\n#EXTINF:0,${label}\n${link.url}"
     }
 
     //With subtitles it doesn't work for no reason :(

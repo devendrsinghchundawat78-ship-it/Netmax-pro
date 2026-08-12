@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NETMAX in-app wordmark.
+     Bold, white, with a red accent dot / play mark after the X.
+     Used as the toolbar / home header logo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="40dp"
+    android:viewportWidth="320"
+    android:viewportHeight="80">
+
+    <!-- Red underline sweep for a cinematic feel -->
+    <path
+        android:fillColor="#E50914"
+        android:pathData="M18,66 L310,66 C318,66 318,74 310,74 L18,74 C10,74 10,66 18,66 z" />
+
+    <!-- "NET" in white heavy sans -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M30,20 L46,20 L66,44 L66,20 L80,20 L80,60 L64,60 L44,36 L44,60 L30,60 z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M92,20 h34 v13 h-20 v5 h18 v11 h-18 v11 h-14 z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M142,20 h-14 v40 h14 v-14 l14,14 h17 L156,38 l16,-18 h-16 z" />
+
+    <!-- "MAX" with red X -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M190,20 h12 l12,20 l12,-20 h12 v40 h-13 V40 l-11,18 L203,40 v20 h-13 z" />
+    <path
+        android:fillColor="#E50914"
+        android:pathData="M244,20 h14 l8,16 l8,-16 h14 l-14,22 l14,18 h-14 l-8,-13 l-8,13 h-14 l14,-18 z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M294,20 h-13 l16,40 h-10 l-16,-40 h14 l7,20 z" />
+</vector>

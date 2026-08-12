@@ -700,4 +700,22 @@
         android:name="com.lagradost.cloudstream3.ui.EasterEggMonkeFragment"
         android:label="EasterEggMonkeFragment"
         tools:layout="@layout/fragment_easter_egg_monke" />
+
+    <fragment
+        android:id="@+id/navigation_netmax_provider_store"
+        android:name="com.lagradost.cloudstream3.netmax.ProviderStoreFragment"
+        android:label="@string/netmax_providers_title"
+        app:enterAnim="@anim/enter_anim"
+        app:exitAnim="@anim/exit_anim"
+        app:popEnterAnim="@anim/enter_anim"
+        app:popExitAnim="@anim/exit_anim"
+        tools:layout="@layout/fragment_provider_store" />
+
+    <action
+        android:id="@+id/action_navigation_global_to_netmax_provider_store"
+        app:destination="@id/navigation_netmax_provider_store"
+        app:enterAnim="@anim/enter_anim"
+        app:exitAnim="@anim/exit_anim"
+        app:popEnterAnim="@anim/enter_anim"
+        app:popExitAnim="@anim/exit_anim" />
 </navigation>

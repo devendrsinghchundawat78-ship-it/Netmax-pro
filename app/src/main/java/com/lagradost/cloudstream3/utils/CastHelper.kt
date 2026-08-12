@@ -27,12 +27,19 @@ object CastHelper {
     ): MediaInfo {
         val link = holder.currentLinks[index]
         val movieMetadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_MOVIE)
+        // NETMAX: sanitize source label — never leak raw provider/source
+        // names, URLs, or internal identifiers into Chromecast metadata.
+        val sourceLabel = run {
+            val labeled = com.lagradost.cloudstream3.netmax.SourcePresentationPolicy.labelFor(link)
+            val q = Qualities.getStringByInt(link.quality)
+            if (q.isBlank()) labeled else "$labeled $q"
+        }
         movieMetadata.putString(
             MediaMetadata.KEY_SUBTITLE,
             if (holder.isMovie)
-                "${link.name} ${Qualities.getStringByInt(link.quality)}"
+                sourceLabel
             else
-                (epData.name ?: "Episode ${epData.episode}") + " - ${link.name} ${Qualities.getStringByInt(link.quality)}"
+                (epData.name ?: "Episode ${epData.episode}") + " - $sourceLabel"
         )
 
         holder.title?.let {

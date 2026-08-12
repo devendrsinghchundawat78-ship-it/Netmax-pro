@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single NETMAX quality row used in the DOWNLOAD QUALITY picker.
+     Mirrors the iOS action-sheet look: single-line label, light ripple,
+     rounded touch target, no raw provider/filename text. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@android:id/text1"
+    android:layout_width="match_parent"
+    android:layout_height="52dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:fontFamily="sans-serif-medium"
+    android:gravity="center_vertical|start"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:textColor="?attr/textColor"
+    android:textSize="16sp"
+    app:layout_height="52dp" />

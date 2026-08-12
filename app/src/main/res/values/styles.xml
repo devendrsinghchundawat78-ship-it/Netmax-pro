@@ -773,6 +773,15 @@
         <item name="expandedActiveIndicatorPaddingBottom">0dp</item>
     </style>
 
+    <!-- NETMAX iOS-style active pill indicator for the floating bottom nav. -->
+    <style name="NetmaxActiveNavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@drawable/netmax_nav_active_indicator</item>
+        <item name="android:height">32dp</item>
+        <item name="android:width">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
     <style name="BlackButton" parent="NiceButton">
         <item name="strokeColor">?attr/textColor</item>
         <item name="backgroundTint">?attr/iconGrayBackground</item>

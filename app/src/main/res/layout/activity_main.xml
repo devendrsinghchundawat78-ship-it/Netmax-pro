@@ -5,6 +5,7 @@
     android:id="@+id/homeRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/primaryBlackBackground"
     android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation"
     android:paddingTop="0dp">
 
@@ -18,8 +19,8 @@
             android:layout_height="match_parent"
             android:background="?attr/primaryGrayBackground"
             android:descendantFocusability="afterDescendants"
-            app:itemIconTint="@color/item_select_color"
-            app:itemTextColor="@color/item_select_color"
+            app:itemIconTint="@color/netmax_nav_color"
+            app:itemTextColor="@color/netmax_nav_color"
             app:headerLayout="@layout/rail_header"
             app:labelVisibilityMode="unlabeled"
             app:layout_constraintStart_toStartOf="parent"
@@ -30,24 +31,49 @@
             <include layout="@layout/rail_footer"/>
 
         </com.google.android.material.navigationrail.NavigationRailView>
-        <!-- android:layout_height="65dp"
-                              app:labelVisibilityMode="unlabeled"
 
-                  -->
-        <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/nav_view"
-            android:layout_height="@dimen/nav_view_height"
+        <!--
+             NETMAX iOS-style floating bottom navigation.
+             The view is inset from the edges, wrapped in a rounded pill
+             container, and elevated above the content.  All existing
+             navigation ids / menu / controller code is preserved — we
+             only change the visual presentation.
+        -->
+        <FrameLayout
+            android:id="@+id/netmax_nav_holder"
             android:layout_width="0dp"
-            app:labelVisibilityMode="unlabeled"
-            android:background="?attr/primaryGrayBackground"
-
-            app:itemIconTint="@color/item_select_color"
-            app:itemTextColor="@color/item_select_color"
-
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/netmax_nav_bar_bg"
+            android:clipToPadding="false"
+            android:elevation="14dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:menu="@menu/bottom_nav_menu" />
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <com.google.android.material.bottomnavigation.BottomNavigationView
+                android:id="@+id/nav_view"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/nav_view_height"
+                android:background="@android:color/transparent"
+                android:elevation="0dp"
+                app:elevation="0dp"
+                app:itemActiveIndicatorStyle="@style/NetmaxActiveNavIndicator"
+                app:itemIconSize="24dp"
+                app:itemIconTint="@color/netmax_nav_color"
+                app:itemPaddingTop="6dp"
+                app:itemPaddingBottom="6dp"
+                app:itemRippleColor="@color/netmax_nav_ripple"
+                app:itemTextColor="@color/netmax_nav_color"
+                app:labelVisibilityMode="unlabeled"
+                app:menu="@menu/bottom_nav_menu" />
+        </FrameLayout>
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/nav_host_fragment"
@@ -65,18 +91,16 @@
             android:id="@+id/cast_mini_controller_holder"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            app:layout_constraintBottom_toTopOf="@+id/nav_view"
+            app:layout_constraintBottom_toTopOf="@+id/netmax_nav_holder"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/nav_rail_view"
             tools:layout_height="100dp">
-            <!--com.google.android.gms.cast.framework.media.widget.MiniControllerFragment-->
             <fragment
                 android:id="@+id/cast_mini_controller"
                 class="com.lagradost.cloudstream3.ui.MyMiniControllerFragment"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:visibility="gone"
-
                 app:castControlButtons="@array/cast_mini_controller_control_buttons"
                 app:customCastBackgroundColor="?attr/primaryGrayBackground"
                 tools:ignore="FragmentTagUsage" />

@@ -938,7 +938,9 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     resultInfo.setText(d.metaText)
                     resultNoEpisodes.setText(d.noEpisodesFoundText)
                     resultTitle.setText(d.titleText)
+                    // NETMAX: hide raw provider name from user-facing UI.
                     resultMetaSite.setText(d.apiName)
+                    resultMetaSite.visibility = View.GONE
                     resultMetaType.setText(d.typeText)
                     resultMetaYear.setText(d.yearText)
                     resultMetaDuration.setText(d.durationText)
