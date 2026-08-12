@@ -3,7 +3,7 @@
      Mirrors the iOS action-sheet look: single-line label, light ripple,
      rounded touch target, no raw provider/filename text. -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/text1"
     android:layout_width="match_parent"
     android:layout_height="52dp"
@@ -16,4 +16,4 @@
     android:paddingEnd="20dp"
     android:textColor="?attr/textColor"
     android:textSize="16sp"
-    app:layout_height="52dp" />
+    tools:text="1080 HD 2" />

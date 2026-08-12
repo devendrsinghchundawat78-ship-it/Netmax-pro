@@ -8,6 +8,7 @@ import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.plugins.RepositoryManager
+import com.lagradost.cloudstream3.utils.Coroutines.runOnMainThread
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -87,12 +88,12 @@ object ProviderPackageInstaller {
 
                     if (success) {
                         ProviderCatalog.refreshPackage(item.key)
-                        com.lagradost.cloudstream3.utils.Coroutines.main {
+                        runOnMainThread {
                             showToast(R.string.plugin_loaded, Toast.LENGTH_SHORT)
                             onResult(InstallResult.Success)
                         }
                     } else {
-                        com.lagradost.cloudstream3.utils.Coroutines.main {
+                        runOnMainThread {
                             showToast(R.string.download_failed, Toast.LENGTH_SHORT)
                             onResult(InstallResult.Failure(null))
                         }
@@ -100,7 +101,7 @@ object ProviderPackageInstaller {
                 }
             } catch (t: Throwable) {
                 logError(t)
-                com.lagradost.cloudstream3.utils.Coroutines.main {
+                runOnMainThread {
                     showToast(R.string.error, Toast.LENGTH_SHORT)
                     onResult(InstallResult.Failure(t.message))
                 }
@@ -130,13 +131,13 @@ object ProviderPackageInstaller {
                     )
                     val ok = PluginManager.deletePlugin(file)
                     ProviderCatalog.refreshPackage(item.key)
-                    com.lagradost.cloudstream3.utils.Coroutines.main {
+                    runOnMainThread {
                         onResult(if (ok) InstallResult.Success else InstallResult.Failure(null))
                     }
                 }
             } catch (t: Throwable) {
                 logError(t)
-                com.lagradost.cloudstream3.utils.Coroutines.main {
+                runOnMainThread {
                     onResult(InstallResult.Failure(t.message))
                 }
             }

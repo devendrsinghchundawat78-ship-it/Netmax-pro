@@ -1400,7 +1400,12 @@ class GeneratorPlayer : FullScreenPlayer() {
                         // Prefer the presentation-adapter option (NETMAX) but
                         // fall back to the original DisplayLink lookup if the
                         // grouped list is out of sync for any reason.
-                        val chosen = sourceOptions.getOrNull(sourceIndex)?.sourceReference
+                        // sourceReference is typed as Any because the presenter
+                        // is shared with the download picker which returns an
+                        // ExtractorLink; the player dialog only contains
+                        // VideoLink entries, so a safe cast keeps loadLink's
+                        // signature intact.
+                        val chosen = (sourceOptions.getOrNull(sourceIndex)?.sourceReference as? VideoLink)
                             ?: filteredLinks.getOrNull(sourceIndex)?.link
                         chosen?.let {
                             loadLink(it, true)

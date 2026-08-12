@@ -1,5 +1,8 @@
 package com.lagradost.cloudstream3.netmax
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
 /**
  * In-memory TTL cache for the Provider Catalog.
  *
@@ -24,7 +27,7 @@ internal class ProviderCatalogCache {
         val fetchedAtMs: Long,
     )
 
-    private val lock = kotlinx.coroutines.sync.Mutex()
+    private val lock = Mutex()
     private val cache = mutableMapOf<String, RepoEntries>()
     private var fullCatalogFetchedAtMs: Long = 0L
 

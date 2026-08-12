@@ -92,7 +92,7 @@
         android:layout_gravity="center_vertical"
         android:layout_marginStart="12dp"
         android:minWidth="88dp"
-        android:text="@string/install"
+        android:text="@string/netmax_install"
         tools:text="Install" />
 
 </LinearLayout>

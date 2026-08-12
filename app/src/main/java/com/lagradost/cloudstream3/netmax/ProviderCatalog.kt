@@ -35,8 +35,15 @@ object ProviderCatalog {
 
     private const val TTL_MS = 5L * 60L * 1000L // 5 minutes, matches existing HTTP cache
     private val memCache = ProviderCatalogCache()
-    private val builtInSortCodeUrls by lazy {
-        BuiltInSortCodes.entries.map { it.repoUrl }.toSet()
+    private val builtInSortCodeUrls: Set<String> by lazy {
+        // We compare against the resolved URLs that NetMaxRepositoryBootstrap
+        // registered at startup (only URLs are actually persisted in
+        // RepositoryManager). Since shortcodes resolve on a background
+        // thread and we do not want to block the catalog, we instead
+        // mark all repos that came from a shortcode by their URL in
+        // BootstrapRepositoryCache if/when that is exposed; for now
+        // leave the set empty — this flag is purely decorative.
+        emptySet()
     }
 
     /** Mark in-memory cache dirty — called after install/uninstall. */
@@ -256,21 +263,22 @@ object ProviderCatalog {
     }
 
     private fun runtimeProvidersFor(sourcePluginPath: String): List<RuntimeProviderRef> {
-        return try {
-            APIHolder.allProviders.withLock {
-                APIHolder.allProviders
-                    .filter { it.sourcePlugin == sourcePluginPath }
-                    .map { api ->
-                        RuntimeProviderRef(
-                            apiName = api.name,
-                            lang = api.lang,
-                            mainUrl = api.mainUrl,
-                            sourcePluginPath = sourcePluginPath,
-                        )
-                    }
-            }
+        // Snapshot the list under the AtomicList lock, then map outside to
+        // avoid holding the lock while we construct the result objects.
+        val snapshot = try {
+            APIHolder.allProviders.withLock { APIHolder.allProviders.toList() }
         } catch (_: Throwable) {
-            emptyList()
+            return emptyList()
         }
+        return snapshot
+            .filter { it.sourcePlugin == sourcePluginPath }
+            .map { api ->
+                RuntimeProviderRef(
+                    apiName = api.name,
+                    lang = api.lang,
+                    mainUrl = api.mainUrl,
+                    sourcePluginPath = sourcePluginPath,
+                )
+            }
     }
 }

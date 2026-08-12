@@ -1,9 +1,7 @@
 package com.lagradost.cloudstream3.netmax
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -12,8 +10,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.lagradost.cloudstream3.databinding.FragmentProviderStoreBinding
 import com.lagradost.cloudstream3.mvvm.observe
 import com.lagradost.cloudstream3.ui.BaseFragment
-import com.lagradost.cloudstream3.ui.result.FOCUS_SELF
-import com.lagradost.cloudstream3.ui.result.setLinearListLayout
 
 /**
  * User-facing NETMAX Provider Store screen.
@@ -42,15 +38,8 @@ class ProviderStoreFragment : BaseFragment<FragmentProviderStoreBinding>(
 
         binding.providerList.layoutManager = LinearLayoutManager(requireContext())
         binding.providerList.adapter = adapter
-        binding.providerList.setLinearListLayout(
-            isHorizontal = false,
-            nextUp = FOCUS_SELF,
-            nextDown = FOCUS_SELF,
-            nextRight = FOCUS_SELF,
-            nextLeft = FOCUS_SELF,
-        )
 
-        binding.providerToolbar.setNavigationOnClickListener {
+        binding.providerStoreToolbar.setNavigationOnClickListener {
             dispatchBackPressed()
         }
 
