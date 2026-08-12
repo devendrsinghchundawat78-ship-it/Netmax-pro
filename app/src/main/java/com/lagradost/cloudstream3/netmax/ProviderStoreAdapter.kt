@@ -6,9 +6,10 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import coil3.request.error
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.databinding.ProviderStoreItemBinding
-import com.lagradost.cloudstream3.utils.SubtitleHelper.getNameNextToFlagEmoji
+import com.lagradost.cloudstream3.utils.SubtitleHelper
 import com.lagradost.cloudstream3.utils.getImageFromDrawable
 import com.lagradost.cloudstream3.utils.loadImage
 
@@ -43,7 +44,7 @@ class ProviderStoreAdapter(
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = getItem(position) ?: return
-        val b = holder.binding
+        val b = holder.b
         val ctx = b.root.context
 
         b.providerName.text = item.displayName
@@ -69,11 +70,12 @@ class ProviderStoreAdapter(
         b.providerNsfw.isVisible = item.isNsfw
 
         // Icon (same pattern as existing PluginAdapter)
+        val fallback = getImageFromDrawable(ctx, R.drawable.ic_baseline_extension_24)
         if (item.iconUrl.isNullOrBlank()) {
             b.providerIcon.loadImage(R.drawable.ic_baseline_extension_24)
         } else {
             b.providerIcon.loadImage(item.iconUrl) {
-                error(getImageFromDrawable(ctx, R.drawable.ic_baseline_extension_24))
+                error(fallback)
             }
         }
 
